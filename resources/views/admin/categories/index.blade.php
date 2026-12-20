@@ -1,75 +1,113 @@
 @extends('layouts.admin')
 @section('content')
     <div class="container-fluid px-4">
-                        <div class="my-4">
-                            <h1 class="mt-4 d-inline">Categories</h1>
-                            <a href="{{route('backend.categories.create')}}" class="btn btn-primary float-end">Create Categories</a>
-                        </div>
-                        <ol class="breadcrumb mb-4">
-                            <li class="breadcrumb-item"><a href="index.html">Dashboard</a></li>
-                            <li class="breadcrumb-item active">Categories</li>
-                        </ol>
-                        
-                        <div class="card mb-4">
-                            <div class="card-header">
-                                <i class="fas fa-table me-1"></i>
-                                categories list
-                            </div>
-                            <div class="card-body">
-                                <table class="table table-bordered">
-                                    <thead>
-                                        <tr>
-                                            <th>No</th>
-                                            <th>Name</th>
-                                            <th>#</th>
-                                        </tr>
-                                    </thead>
-                                    <tfoot>
-                                        <tr>
-                                            <th>No</th>
-                                            <th>Name</th>
-                                            <th>#</th>
-                                        </tr>
-                                    </tfoot>
-                                    <tbody>
-                                        @php
-                                            $i = 1;
-                                        @endphp
-                                        @foreach($categories as $category)
-                                        <tr>
-                                            <td>{{$i++}}</td>
-                                            <td>{{$category->name}}</td>
-                                            <td>
-                                                <a href="{{route('backend.categories.edit', $category->id)}}" class="btn btn-sm btn-warning">Edit</a>
-                                                <button type="button" class="btn btn-sm btn-danger delete" data-id = "{{$category->id}}">Delete</button>
-                                            </td>
-                                        </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                                {{$categories->links()}}
-                            </div>
-                        </div>
-                    </div>
+        <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mt-4 mb-4">
+            <div>
+                <p class="text-uppercase text-muted fw-semibold small mb-1" style="letter-spacing: .08em;">Catalog</p>
+                <h1 class="mb-1">Categories</h1>
+                <p class="text-muted mb-0">Organize your products with clear, easy-to-manage categories.</p>
+            </div>
+            <a href="{{route('backend.categories.create')}}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i> Add Category
+            </a>
+        </div>
+
+        <ol class="breadcrumb mb-4">
+            <li class="breadcrumb-item"><a href="{{route('backend.dashboard')}}">Dashboard</a></li>
+            <li class="breadcrumb-item active">Categories</li>
+        </ol>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between flex-wrap gap-2">
+                <div>
+                    <h5 class="mb-0">Category List</h5>
+                    <small class="text-muted">Manage all product categories</small>
+                </div>
+                <span class="badge text-bg-light border">{{ $categories->total() }} total</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4" style="width: 80px;">#</th>
+                                <th style="width: 100px;">Image</th>
+                                <th>Name</th>
+                                <th class="text-end pe-4" style="width: 180px;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @php
+                                $i = 1;
+                            @endphp
+                            @forelse($categories as $category)
+                            <tr>
+                                <td class="ps-4 text-muted">{{ $i++ }}</td>
+                                <td>
+                                    @if(!empty($category->image))
+                                        <img src="{{ asset($category->image) }}" alt="{{ $category->name }}" class="rounded border bg-light" style="width: 48px; height: 48px; object-fit: cover;">
+                                    @else
+                                        <div class="rounded border bg-light text-muted d-inline-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                            <i class="fas fa-image"></i>
+                                        </div>
+                                    @endif
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-dark">{{ $category->name }}</div>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="d-inline-flex gap-2 flex-wrap justify-content-end">
+                                        <a href="{{ route('backend.categories.edit', $category->id) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-pen me-1"></i>Edit
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-outline-danger delete" data-id="{{ $category->id }}">
+                                            <i class="fas fa-trash me-1"></i>Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="4" class="text-center py-5">
+                                    <div class="text-muted">
+                                        <i class="fas fa-tags fa-2x mb-3 d-block"></i>
+                                        <p class="mb-1 fw-semibold">No categories found</p>
+                                        <p class="mb-3 small">Create your first category to organize products.</p>
+                                        <a href="{{route('backend.categories.create')}}" class="btn btn-primary btn-sm">Add Category</a>
+                                    </div>
+                                </td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            @if($categories->hasPages())
+            <div class="card-footer bg-white py-3">
+                {{ $categories->links() }}
+            </div>
+            @endif
+        </div>
+    </div>
 
 
 <!-- Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow">
       <div class="modal-header bg-danger text-light">
-        <h1 class="modal-title fs-5" id="exampleModalLabel">Delete</h1>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <h1 class="modal-title fs-5" id="exampleModalLabel"><i class="fas fa-triangle-exclamation me-2"></i>Delete Category</h1>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <h3>Are you sure delete?</h3>
+        <p class="mb-0">Are you sure you want to delete this category? This action cannot be undone.</p>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No</button>
-        <form action="" id="deleteForm" method="post">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <form action="" id="deleteForm" method="post" class="m-0">
             @csrf
             @method('delete')
-        <button type="submit" class="btn btn-danger">Yes</button>
+            <button type="submit" class="btn btn-danger">Delete</button>
         </form>
       </div>
     </div>
